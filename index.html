@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zellij Theme Configurator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #0e0e18; color: #d0d0e0; font-family: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif; }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #0e0e18; }
+    ::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
+    input[type="color"]::-webkit-color-swatch-wrapper { padding: 2px; }
+    input[type="color"]::-webkit-color-swatch { border-radius: 4px; border: none; }
+    #root { min-height: 100vh; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js"></script>
+  <script type="text/babel">
+    const { useState, useCallback, useMemo } = React;
+
+    const COMPONENTS = [
+      { id: "ribbon_unselected", label: "Ribbon (Unselected)", desc: "Tabs, keybinding modes", tip: "Inactive tabs in the tab bar and non-active keybinding mode indicators in the status bar. These appear as small pill-shaped labels." },
+      { id: "ribbon_selected", label: "Ribbon (Selected)", desc: "Active tab, active mode", tip: "The currently focused tab and active keybinding mode. Usually stands out with a contrasting background color." },
+      { id: "text_unselected", label: "Text (Unselected)", desc: "Status bar text", tip: "Plain text in the Zellij UI, such as the Ctrl/Alt modifier key hints shown in the status bar." },
+      { id: "text_selected", label: "Text (Selected)", desc: "Selected search results", tip: "Text highlighted during selection, e.g. the currently focused item when paging through search results." },
+      { id: "table_title", label: "Table Title", desc: "Table header row", tip: "The header/title row of tables in Zellij's UI (e.g. session manager, plugin lists). Styled differently from table body cells." },
+      { id: "table_cell_unselected", label: "Table Cell (Unselected)", desc: "Normal table cells", tip: "Regular (non-highlighted) rows in table UIs like the session manager or file picker." },
+      { id: "table_cell_selected", label: "Table Cell (Selected)", desc: "Selected table cells", tip: "The currently highlighted/focused row in a table. Typically uses a different background to indicate selection." },
+      { id: "list_unselected", label: "List (Unselected)", desc: "List items", tip: "Normal line items in nested lists within the Zellij UI, such as plugin option menus." },
+      { id: "list_selected", label: "List (Selected)", desc: "Selected list items", tip: "The currently highlighted item in a list. Usually differentiated by a changed background color." },
+      { id: "frame_unselected", label: "Frame (Unselected)", desc: "Non-focused pane borders", tip: "The border drawn around panes that are NOT currently focused. Usually a muted/dim color." },
+      { id: "frame_selected", label: "Frame (Selected)", desc: "Focused pane border", tip: "The border around the currently focused pane. Should be clearly visible and distinct from unselected frames." },
+      { id: "frame_highlight", label: "Frame (Highlight)", desc: "Focused pane in special mode", tip: "The border around the focused pane when you enter a special mode like PANE, TAB, RESIZE, etc. Signals you're in a non-default mode." },
+      { id: "exit_code_success", label: "Exit Code (Success)", desc: "Successful command exit", tip: "Color shown in command panes (via 'zellij run') when the command exits with code 0. Only the 'base' color is used here." },
+      { id: "exit_code_error", label: "Exit Code (Error)", desc: "Failed command exit", tip: "Color shown in command panes when the command exits with a non-zero code. Only the 'base' color is used here." },
+    ];
+
+    const ATTRS = ["base", "background", "emphasis_0", "emphasis_1", "emphasis_2", "emphasis_3"];
+    const ATTR_LABELS = { base: "Base", background: "BG", emphasis_0: "Em 0", emphasis_1: "Em 1", emphasis_2: "Em 2", emphasis_3: "Em 3" };
+    const ATTR_TIPS = {
+      base: "Primary text/foreground color of this component",
+      background: "Background color behind this component",
+      emphasis_0: "1st accent color \u2014 often used for errors, warnings, or key highlights",
+      emphasis_1: "2nd accent color \u2014 often used for secondary highlights like counts or labels",
+      emphasis_2: "3rd accent color \u2014 used to differentiate text elements or fuzzy-find indices",
+      emphasis_3: "4th accent color \u2014 additional differentiation in complex UI like multiplayer or plugins",
+    };
+
+    function hexToRgb(hex) {
+      const r = parseInt(hex.slice(1, 3), 16);
+      const g = parseInt(hex.slice(3, 5), 16);
+      const b = parseInt(hex.slice(5, 7), 16);
+      return [r, g, b];
+    }
+
+    const PRESETS = {
+      dracula: {
+        ribbon_unselected: { base: "#f8f8f2", background: "#44475a", emphasis_0: "#ff5555", emphasis_1: "#f1fa8c", emphasis_2: "#8be9fd", emphasis_3: "#bd93f9" },
+        ribbon_selected: { base: "#282a36", background: "#bd93f9", emphasis_0: "#ff5555", emphasis_1: "#f1fa8c", emphasis_2: "#8be9fd", emphasis_3: "#50fa7b" },
+        text_unselected: { base: "#f8f8f2", background: "#282a36", emphasis_0: "#ff79c6", emphasis_1: "#f1fa8c", emphasis_2: "#8be9fd", emphasis_3: "#bd93f9" },
+        text_selected: { base: "#282a36", background: "#44475a", emphasis_0: "#ff5555", emphasis_1: "#f1fa8c", emphasis_2: "#8be9fd", emphasis_3: "#50fa7b" },
+        table_title: { base: "#f8f8f2", background: "#44475a", emphasis_0: "#ff79c6", emphasis_1: "#f1fa8c", emphasis_2: "#8be9fd", emphasis_3: "#bd93f9" },
+        table_cell_unselected: { base: "#f8f8f2", background: "#282a36", emphasis_0: "#ff5555", emphasis_1: "#f1fa8c", emphasis_2: "#8be9fd", emphasis_3: "#bd93f9" },
+        table_cell_selected: { base: "#282a36", background: "#6272a4", emphasis_0: "#ff5555", emphasis_1: "#f1fa8c", emphasis_2: "#8be9fd", emphasis_3: "#50fa7b" },
+        list_unselected: { base: "#f8f8f2", background: "#282a36", emphasis_0: "#ff79c6", emphasis_1: "#f1fa8c", emphasis_2: "#8be9fd", emphasis_3: "#bd93f9" },
+        list_selected: { base: "#282a36", background: "#6272a4", emphasis_0: "#ff5555", emphasis_1: "#f1fa8c", emphasis_2: "#8be9fd", emphasis_3: "#50fa7b" },
+        frame_unselected: { base: "#6272a4", background: "#282a36", emphasis_0: "#ff5555", emphasis_1: "#f1fa8c", emphasis_2: "#8be9fd", emphasis_3: "#bd93f9" },
+        frame_selected: { base: "#bd93f9", background: "#282a36", emphasis_0: "#ff5555", emphasis_1: "#f1fa8c", emphasis_2: "#8be9fd", emphasis_3: "#50fa7b" },
+        frame_highlight: { base: "#ff79c6", background: "#282a36", emphasis_0: "#ff5555", emphasis_1: "#f1fa8c", emphasis_2: "#8be9fd", emphasis_3: "#50fa7b" },
+        exit_code_success: { base: "#50fa7b", background: "#282a36", emphasis_0: "#50fa7b", emphasis_1: "#50fa7b", emphasis_2: "#50fa7b", emphasis_3: "#50fa7b" },
+        exit_code_error: { base: "#ff5555", background: "#282a36", emphasis_0: "#ff5555", emphasis_1: "#ff5555", emphasis_2: "#ff5555", emphasis_3: "#ff5555" },
+      },
+      nord: {
+        ribbon_unselected: { base: "#d8dee9", background: "#3b4252", emphasis_0: "#bf616a", emphasis_1: "#ebcb8b", emphasis_2: "#88c0d0", emphasis_3: "#b48ead" },
+        ribbon_selected: { base: "#2e3440", background: "#88c0d0", emphasis_0: "#bf616a", emphasis_1: "#ebcb8b", emphasis_2: "#5e81ac", emphasis_3: "#a3be8c" },
+        text_unselected: { base: "#d8dee9", background: "#2e3440", emphasis_0: "#bf616a", emphasis_1: "#ebcb8b", emphasis_2: "#88c0d0", emphasis_3: "#b48ead" },
+        text_selected: { base: "#eceff4", background: "#434c5e", emphasis_0: "#bf616a", emphasis_1: "#ebcb8b", emphasis_2: "#88c0d0", emphasis_3: "#a3be8c" },
+        table_title: { base: "#eceff4", background: "#3b4252", emphasis_0: "#bf616a", emphasis_1: "#ebcb8b", emphasis_2: "#88c0d0", emphasis_3: "#b48ead" },
+        table_cell_unselected: { base: "#d8dee9", background: "#2e3440", emphasis_0: "#bf616a", emphasis_1: "#ebcb8b", emphasis_2: "#88c0d0", emphasis_3: "#b48ead" },
+        table_cell_selected: { base: "#eceff4", background: "#434c5e", emphasis_0: "#bf616a", emphasis_1: "#ebcb8b", emphasis_2: "#88c0d0", emphasis_3: "#a3be8c" },
+        list_unselected: { base: "#d8dee9", background: "#2e3440", emphasis_0: "#bf616a", emphasis_1: "#ebcb8b", emphasis_2: "#88c0d0", emphasis_3: "#b48ead" },
+        list_selected: { base: "#eceff4", background: "#434c5e", emphasis_0: "#bf616a", emphasis_1: "#ebcb8b", emphasis_2: "#88c0d0", emphasis_3: "#a3be8c" },
+        frame_unselected: { base: "#4c566a", background: "#2e3440", emphasis_0: "#bf616a", emphasis_1: "#ebcb8b", emphasis_2: "#88c0d0", emphasis_3: "#b48ead" },
+        frame_selected: { base: "#88c0d0", background: "#2e3440", emphasis_0: "#bf616a", emphasis_1: "#ebcb8b", emphasis_2: "#88c0d0", emphasis_3: "#a3be8c" },
+        frame_highlight: { base: "#ebcb8b", background: "#2e3440", emphasis_0: "#bf616a", emphasis_1: "#ebcb8b", emphasis_2: "#88c0d0", emphasis_3: "#a3be8c" },
+        exit_code_success: { base: "#a3be8c", background: "#2e3440", emphasis_0: "#a3be8c", emphasis_1: "#a3be8c", emphasis_2: "#a3be8c", emphasis_3: "#a3be8c" },
+        exit_code_error: { base: "#bf616a", background: "#2e3440", emphasis_0: "#bf616a", emphasis_1: "#bf616a", emphasis_2: "#bf616a", emphasis_3: "#bf616a" },
+      },
+    };
+
+    function makeDefault() {
+      const d = {};
+      for (const c of COMPONENTS) {
+        d[c.id] = { base: "#c0c0c0", background: "#1e1e2e", emphasis_0: "#f38ba8", emphasis_1: "#f9e2af", emphasis_2: "#89b4fa", emphasis_3: "#cba6f7" };
+      }
+      d.ribbon_selected = { ...d.ribbon_selected, background: "#89b4fa", base: "#1e1e2e" };
+      d.frame_selected = { ...d.frame_selected, base: "#89b4fa" };
+      d.frame_highlight = { ...d.frame_highlight, base: "#f38ba8" };
+      d.exit_code_success = { ...d.exit_code_success, base: "#a6e3a1" };
+      d.exit_code_error = { ...d.exit_code_error, base: "#f38ba8" };
+      return d;
+    }
+
+    function generateKDL(themeName, colors) {
+      let lines = ["themes {", "    " + themeName + " {"];
+      for (const comp of COMPONENTS) {
+        const c = colors[comp.id];
+        lines.push("        " + comp.id + " {");
+        for (const attr of ATTRS) {
+          const [r, g, b] = hexToRgb(c[attr]);
+          lines.push("            " + attr + " " + r + " " + g + " " + b);
+        }
+        lines.push("        }");
+      }
+      lines.push("    }", "}", "", 'theme "' + themeName + '"');
+      return lines.join("\n");
+    }
+
+    function Tooltip({ text, children }) {
+      const [show, setShow] = useState(false);
+      return (
+        <div style={{ position: "relative", display: "inline-flex" }}
+          onMouseEnter={() => setShow(true)} onMouseLeave={() => setShow(false)}>
+          {children}
+          {show && (
+            <div style={{
+              position: "absolute", bottom: "calc(100% + 8px)", left: "50%", transform: "translateX(-50%)",
+              background: "#1e1e38", border: "1px solid #3a3a5a", borderRadius: 6, padding: "6px 10px",
+              fontSize: 11, color: "#c0c0d8", zIndex: 100, pointerEvents: "none",
+              boxShadow: "0 4px 16px rgba(0,0,0,0.5)", maxWidth: 260, whiteSpace: "normal", lineHeight: 1.4,
+            }}>
+              {text}
+              <div style={{
+                position: "absolute", top: "100%", left: "50%", transform: "translateX(-50%)",
+                width: 0, height: 0, borderLeft: "5px solid transparent", borderRight: "5px solid transparent",
+                borderTop: "5px solid #3a3a5a",
+              }} />
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    function ColorInput({ value, onChange, label, tooltip }) {
+      return (
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 3 }}>
+          <Tooltip text={tooltip}>
+            <span style={{ fontSize: 10, color: "#a0a0b0", fontFamily: "monospace", letterSpacing: "0.02em", cursor: "help", borderBottom: "1px dotted #505068" }}>{label}</span>
+          </Tooltip>
+          <div style={{ position: "relative" }}>
+            <input
+              type="color"
+              value={value}
+              onChange={e => onChange(e.target.value)}
+              style={{ width: 32, height: 32, border: "2px solid #333", borderRadius: 6, cursor: "pointer", padding: 0, background: "none" }}
+            />
+          </div>
+          <span style={{ fontSize: 9, color: "#707080", fontFamily: "monospace" }}>{value}</span>
+        </div>
+      );
+    }
+
+    function ComponentPreview({ comp, colors }) {
+      const c = colors[comp.id];
+      const isFrame = comp.id.startsWith("frame_");
+      const isExit = comp.id.startsWith("exit_code");
+
+      if (isFrame) {
+        return (
+          <div style={{ display: "flex", gap: 6, alignItems: "center", marginTop: 6 }}>
+            <div style={{ border: "2px solid " + c.base, borderRadius: 4, padding: "4px 10px", background: c.background, color: c.base, fontSize: 12, fontFamily: "monospace" }}>
+              {"\u250C\u2500 pane \u2500\u2510"}
+            </div>
+            {["emphasis_0", "emphasis_1", "emphasis_2", "emphasis_3"].map(e => (
+              <span key={e} style={{ width: 10, height: 10, borderRadius: 2, background: c[e], display: "inline-block" }} />
+            ))}
+          </div>
+        );
+      }
+
+      if (isExit) {
+        return (
+          <div style={{ marginTop: 6, padding: "3px 8px", background: c.background, borderRadius: 4, display: "inline-flex", alignItems: "center", gap: 6 }}>
+            <span style={{ color: c.base, fontFamily: "monospace", fontSize: 12 }}>
+              {comp.id.includes("success") ? "exit: 0 \u2713" : "exit: 1 \u2717"}
+            </span>
+          </div>
+        );
+      }
+
+      return (
+        <div style={{ display: "flex", gap: 8, alignItems: "center", marginTop: 6, flexWrap: "wrap" }}>
+          <div style={{ background: c.background, padding: "4px 10px", borderRadius: 4, display: "flex", alignItems: "center", gap: 6 }}>
+            <span style={{ color: c.base, fontFamily: "monospace", fontSize: 12 }}>text</span>
+            <span style={{ color: c.emphasis_0, fontFamily: "monospace", fontSize: 12, fontWeight: 600 }}>em0</span>
+            <span style={{ color: c.emphasis_1, fontFamily: "monospace", fontSize: 12, fontWeight: 600 }}>em1</span>
+            <span style={{ color: c.emphasis_2, fontFamily: "monospace", fontSize: 12, fontWeight: 600 }}>em2</span>
+            <span style={{ color: c.emphasis_3, fontFamily: "monospace", fontSize: 12, fontWeight: 600 }}>em3</span>
+          </div>
+        </div>
+      );
+    }
+
+    function TerminalPreview({ colors }) {
+      const rs = colors.ribbon_selected;
+      const ru = colors.ribbon_unselected;
+      const fs = colors.frame_selected;
+      const fu = colors.frame_unselected;
+      const tu = colors.text_unselected;
+
+      return (
+        <div style={{ background: "#0c0c14", borderRadius: 10, padding: 16, fontFamily: "'JetBrains Mono', 'Fira Code', monospace", fontSize: 12, lineHeight: 1.6, border: "1px solid #222" }}>
+          <div style={{ display: "flex", gap: 4, marginBottom: 10 }}>
+            {["Tab 1", "Tab 2", "Tab 3"].map((t, i) => (
+              <span key={t} style={{
+                padding: "2px 12px", borderRadius: 4, fontSize: 11,
+                background: i === 0 ? rs.background : ru.background,
+                color: i === 0 ? rs.base : ru.base,
+              }}>{t}</span>
+            ))}
+          </div>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6 }}>
+            <div style={{ border: "1px solid " + fs.base, borderRadius: 4, padding: 8, minHeight: 60 }}>
+              <div style={{ color: fs.base, fontSize: 10, marginBottom: 4 }}>{"\u2500\u2500 pane 1 \u2500\u2500"}</div>
+              <div style={{ color: tu.base, fontSize: 11 }}>
+                <span style={{ color: tu.emphasis_2 }}>$</span> ls -la
+              </div>
+              <div style={{ color: tu.emphasis_0, fontSize: 11 }}>drwxr-xr-x</div>
+            </div>
+            <div style={{ border: "1px solid " + fu.base, borderRadius: 4, padding: 8, minHeight: 60 }}>
+              <div style={{ color: fu.base, fontSize: 10, marginBottom: 4 }}>{"\u2500\u2500 pane 2 \u2500\u2500"}</div>
+              <div style={{ color: tu.base, fontSize: 11 }}>
+                <span style={{ color: tu.emphasis_1 }}>vim</span> config.kdl
+              </div>
+            </div>
+          </div>
+          <div style={{ marginTop: 8, display: "flex", gap: 6, alignItems: "center" }}>
+            <span style={{ color: tu.emphasis_2, fontSize: 10 }}>NORMAL</span>
+            <span style={{ color: tu.base, fontSize: 10 }}>{"\u2502"}</span>
+            <span style={{ color: tu.emphasis_1, fontSize: 10 }}>Ctrl+p</span>
+            <span style={{ color: tu.base, fontSize: 10 }}>Pane</span>
+            <span style={{ color: tu.emphasis_1, fontSize: 10 }}>Ctrl+t</span>
+            <span style={{ color: tu.base, fontSize: 10 }}>Tab</span>
+          </div>
+        </div>
+      );
+    }
+
+    function App() {
+      const [themeName, setThemeName] = useState("my_theme");
+      const [colors, setColors] = useState(makeDefault);
+      const [expanded, setExpanded] = useState(null);
+      const [copied, setCopied] = useState(false);
+
+      const setColor = useCallback((compId, attr, value) => {
+        setColors(prev => ({ ...prev, [compId]: { ...prev[compId], [attr]: value } }));
+      }, []);
+
+      const applyPreset = useCallback((name) => {
+        setColors(PRESETS[name]);
+        setThemeName(name);
+      }, []);
+
+      const applyColorToAll = useCallback((attr, value) => {
+        setColors(prev => {
+          const next = { ...prev };
+          for (const c of COMPONENTS) {
+            next[c.id] = { ...next[c.id], [attr]: value };
+          }
+          return next;
+        });
+      }, []);
+
+      const kdl = useMemo(() => generateKDL(themeName, colors), [themeName, colors]);
+
+      const copyKDL = () => {
+        navigator.clipboard.writeText(kdl);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2000);
+      };
+
+      return (
+        <div style={{ minHeight: "100vh", background: "#0e0e18", color: "#d0d0e0" }}>
+          <div style={{ maxWidth: 900, margin: "0 auto", padding: "32px 20px" }}>
+            <div style={{ marginBottom: 28 }}>
+              <h1 style={{ fontSize: 22, fontWeight: 600, margin: 0, letterSpacing: "-0.02em", color: "#e0e0f0" }}>
+                Zellij Theme Configurator
+              </h1>
+              <p style={{ fontSize: 13, color: "#606078", margin: "6px 0 0" }}>Configure UI component colors → copy KDL config</p>
+            </div>
+
+            {/* Controls bar */}
+            <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", marginBottom: 20 }}>
+              <label style={{ fontSize: 12, color: "#808098" }}>
+                Name:
+                <input
+                  value={themeName}
+                  onChange={e => setThemeName(e.target.value.replace(/\s/g, "_"))}
+                  style={{ marginLeft: 6, background: "#16162a", border: "1px solid #2a2a40", borderRadius: 5, padding: "5px 10px", color: "#d0d0e0", fontFamily: "monospace", fontSize: 13, width: 140 }}
+                />
+              </label>
+              <span style={{ color: "#404058", fontSize: 12 }}>{"\u2502"}</span>
+              <span style={{ fontSize: 12, color: "#808098" }}>Presets:</span>
+              {Object.keys(PRESETS).map(p => (
+                <button key={p} onClick={() => applyPreset(p)}
+                  style={{ background: "#1a1a30", border: "1px solid #2a2a44", borderRadius: 5, padding: "4px 12px", color: "#a0a0c0", cursor: "pointer", fontSize: 12, fontWeight: 500, transition: "all 0.15s" }}
+                  onMouseEnter={e => { e.target.style.background = "#242440"; e.target.style.borderColor = "#4a4a6a"; }}
+                  onMouseLeave={e => { e.target.style.background = "#1a1a30"; e.target.style.borderColor = "#2a2a44"; }}
+                >{p}</button>
+              ))}
+            </div>
+
+            {/* Global color buttons */}
+            <div style={{ borderRadius: 8, padding: "10px 0", marginBottom: 16 }}>
+              <div style={{ fontSize: 11, color: "#606078", marginBottom: 8 }}>Apply to all components:</div>
+              <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
+                {ATTRS.map(attr => (
+                  <div key={attr} style={{ display: "flex", alignItems: "center", gap: 4 }}>
+                    <Tooltip text={ATTR_TIPS[attr]}>
+                      <span style={{ fontSize: 11, color: "#707088", fontFamily: "monospace", cursor: "help", borderBottom: "1px dotted #404058" }}>{ATTR_LABELS[attr]}:</span>
+                    </Tooltip>
+                    <input type="color" value={colors.ribbon_unselected[attr]}
+                      onChange={e => applyColorToAll(attr, e.target.value)}
+                      style={{ width: 24, height: 24, border: "1px solid #333", borderRadius: 4, cursor: "pointer", padding: 0, background: "none" }}
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Live preview */}
+            <div style={{ marginBottom: 24 }}>
+              <h2 style={{ fontSize: 14, fontWeight: 500, color: "#808098", margin: "0 0 10px", letterSpacing: "0.05em", textTransform: "uppercase" }}>Live Preview</h2>
+              <TerminalPreview colors={colors} />
+            </div>
+
+            {/* Component editors */}
+            <h2 style={{ fontSize: 14, fontWeight: 500, color: "#808098", margin: "0 0 12px", letterSpacing: "0.05em", textTransform: "uppercase" }}>Components</h2>
+            <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+              {COMPONENTS.map(comp => {
+                const isOpen = expanded === comp.id;
+                return (
+                  <div key={comp.id} style={{ background: isOpen ? "#14142a" : "#111122", borderRadius: 8, border: "1px solid " + (isOpen ? "#2a2a50" : "#1a1a30"), transition: "all 0.15s" }}>
+                    <div
+                      onClick={() => setExpanded(isOpen ? null : comp.id)}
+                      style={{ padding: "10px 14px", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "space-between" }}
+                    >
+                      <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                        <span style={{ fontSize: 13, fontWeight: 500, color: "#c0c0d8" }}>{comp.label}</span>
+                        <Tooltip text={comp.tip}>
+                          <span style={{ fontSize: 11, color: "#505068", cursor: "help", borderBottom: "1px dotted #353550" }}>{"\u24D8"} {comp.desc}</span>
+                        </Tooltip>
+                      </div>
+                      <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                        {ATTRS.slice(0, 4).map(attr => (
+                          <div key={attr} style={{ width: 14, height: 14, borderRadius: 3, background: colors[comp.id][attr], border: "1px solid #333" }} />
+                        ))}
+                        <span style={{ color: "#505068", fontSize: 16, marginLeft: 4, transform: isOpen ? "rotate(180deg)" : "none", transition: "transform 0.15s", display: "inline-block" }}>{"\u25BE"}</span>
+                      </div>
+                    </div>
+                    {isOpen && (
+                      <div style={{ padding: "4px 14px 14px" }}>
+                        <div style={{ display: "flex", gap: 16, flexWrap: "wrap" }}>
+                          {ATTRS.map(attr => (
+                            <ColorInput key={attr} label={ATTR_LABELS[attr]} value={colors[comp.id][attr]}
+                              onChange={val => setColor(comp.id, attr, val)} tooltip={ATTR_TIPS[attr]} />
+                          ))}
+                        </div>
+                        <ComponentPreview comp={comp} colors={colors} />
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* KDL Output */}
+            <div style={{ marginTop: 28 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
+                <h2 style={{ fontSize: 14, fontWeight: 500, color: "#808098", margin: 0, letterSpacing: "0.05em", textTransform: "uppercase" }}>KDL Output</h2>
+                <button onClick={copyKDL}
+                  style={{ background: copied ? "#1a3a1a" : "#1a1a30", border: "1px solid " + (copied ? "#2a5a2a" : "#2a2a44"), borderRadius: 5, padding: "5px 16px", color: copied ? "#6fdc6f" : "#a0a0c0", cursor: "pointer", fontSize: 12, fontWeight: 500, transition: "all 0.2s" }}>
+                  {copied ? "Copied \u2713" : "Copy to clipboard"}
+                </button>
+              </div>
+              <pre style={{ background: "#0a0a14", border: "1px solid #1a1a2a", borderRadius: 8, padding: 16, fontSize: 12, lineHeight: 1.5, fontFamily: "'JetBrains Mono', monospace", color: "#a0a0c0", overflow: "auto", maxHeight: 400 }}>
+                {kdl}
+              </pre>
+            </div>
+
+            <p style={{ fontSize: 11, color: "#404058", marginTop: 20, textAlign: "center" }}>
+              Place the output in <code style={{ color: "#606080" }}>~/.config/zellij/config.kdl</code> or a separate file in <code style={{ color: "#606080" }}>~/.config/zellij/themes/</code>
+            </p>
+          </div>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById("root"));
+    root.render(<App />);
+  </script>
+</body>
+</html>
