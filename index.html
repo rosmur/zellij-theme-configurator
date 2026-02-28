@@ -9,9 +9,9 @@
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    body { background: #0e0e18; color: #d0d0e0; font-family: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif; }
+    body { background: #0e0e0e; color: #d0d0d0; font-family: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif; }
     ::-webkit-scrollbar { width: 6px; }
-    ::-webkit-scrollbar-track { background: #0e0e18; }
+    ::-webkit-scrollbar-track { background: #0e0e0e; }
     ::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
     input[type="color"]::-webkit-color-swatch-wrapper { padding: 2px; }
     input[type="color"]::-webkit-color-swatch { border-radius: 4px; border: none; }
@@ -133,15 +133,15 @@
           {show && (
             <div style={{
               position: "absolute", bottom: "calc(100% + 8px)", left: "50%", transform: "translateX(-50%)",
-              background: "#1e1e38", border: "1px solid #3a3a5a", borderRadius: 6, padding: "6px 10px",
-              fontSize: 11, color: "#c0c0d8", zIndex: 100, pointerEvents: "none",
+              background: "#252525", border: "1px solid #3a3a3a", borderRadius: 6, padding: "6px 10px",
+              fontSize: 11, color: "#c0c0c0", zIndex: 100, pointerEvents: "none",
               boxShadow: "0 4px 16px rgba(0,0,0,0.5)", maxWidth: 260, whiteSpace: "normal", lineHeight: 1.4,
             }}>
               {text}
               <div style={{
                 position: "absolute", top: "100%", left: "50%", transform: "translateX(-50%)",
                 width: 0, height: 0, borderLeft: "5px solid transparent", borderRight: "5px solid transparent",
-                borderTop: "5px solid #3a3a5a",
+                borderTop: "5px solid #3a3a3a",
               }} />
             </div>
           )}
@@ -153,7 +153,7 @@
       return (
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 3 }}>
           <Tooltip text={tooltip}>
-            <span style={{ fontSize: 10, color: "#a0a0b0", fontFamily: "monospace", letterSpacing: "0.02em", cursor: "help", borderBottom: "1px dotted #505068" }}>{label}</span>
+            <span style={{ fontSize: 10, color: "#a0a0a0", fontFamily: "monospace", letterSpacing: "0.02em", cursor: "help", borderBottom: "1px dotted #505050" }}>{label}</span>
           </Tooltip>
           <div style={{ position: "relative" }}>
             <input
@@ -163,7 +163,7 @@
               style={{ width: 32, height: 32, border: "2px solid #333", borderRadius: 6, cursor: "pointer", padding: 0, background: "none" }}
             />
           </div>
-          <span style={{ fontSize: 9, color: "#707080", fontFamily: "monospace" }}>{value}</span>
+          <span style={{ fontSize: 9, color: "#707070", fontFamily: "monospace" }}>{value}</span>
         </div>
       );
     }
@@ -217,7 +217,7 @@
       const tu = colors.text_unselected;
 
       return (
-        <div style={{ background: "#0c0c14", borderRadius: 10, padding: 16, fontFamily: "'JetBrains Mono', 'Fira Code', monospace", fontSize: 12, lineHeight: 1.6, border: "1px solid #222" }}>
+        <div style={{ background: "#0c0c0c", borderRadius: 10, padding: 16, fontFamily: "'JetBrains Mono', 'Fira Code', monospace", fontSize: 12, lineHeight: 1.6, border: "1px solid #222" }}>
           <div style={{ display: "flex", gap: 4, marginBottom: 10 }}>
             {["Tab 1", "Tab 2", "Tab 3"].map((t, i) => (
               <span key={t} style={{
@@ -288,44 +288,44 @@
       };
 
       return (
-        <div style={{ minHeight: "100vh", background: "#0e0e18", color: "#d0d0e0" }}>
+        <div style={{ minHeight: "100vh", background: "#0e0e0e", color: "#d0d0d0" }}>
           <div style={{ maxWidth: 900, margin: "0 auto", padding: "32px 20px" }}>
             <div style={{ marginBottom: 28 }}>
-              <h1 style={{ fontSize: 22, fontWeight: 600, margin: 0, letterSpacing: "-0.02em", color: "#e0e0f0" }}>
+              <h1 style={{ fontSize: 22, fontWeight: 600, margin: 0, letterSpacing: "-0.02em", color: "#e0e0e0" }}>
                 Zellij Theme Configurator
               </h1>
-              <p style={{ fontSize: 13, color: "#606078", margin: "6px 0 0" }}>Configure UI component colors → copy KDL config</p>
+              <p style={{ fontSize: 13, color: "#606060", margin: "6px 0 0" }}>Configure UI component colors → copy KDL config</p>
             </div>
 
             {/* Controls bar */}
             <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", marginBottom: 20 }}>
-              <label style={{ fontSize: 12, color: "#808098" }}>
+              <label style={{ fontSize: 12, color: "#808080" }}>
                 Name:
                 <input
                   value={themeName}
                   onChange={e => setThemeName(e.target.value.replace(/\s/g, "_"))}
-                  style={{ marginLeft: 6, background: "#16162a", border: "1px solid #2a2a40", borderRadius: 5, padding: "5px 10px", color: "#d0d0e0", fontFamily: "monospace", fontSize: 13, width: 140 }}
+                  style={{ marginLeft: 6, background: "#1c1c1c", border: "1px solid #2a2a2a", borderRadius: 5, padding: "5px 10px", color: "#d0d0d0", fontFamily: "monospace", fontSize: 13, width: 140 }}
                 />
               </label>
-              <span style={{ color: "#404058", fontSize: 12 }}>{"\u2502"}</span>
-              <span style={{ fontSize: 12, color: "#808098" }}>Presets:</span>
+              <span style={{ color: "#404040", fontSize: 12 }}>{"\u2502"}</span>
+              <span style={{ fontSize: 12, color: "#808080" }}>Presets:</span>
               {Object.keys(PRESETS).map(p => (
                 <button key={p} onClick={() => applyPreset(p)}
-                  style={{ background: "#1a1a30", border: "1px solid #2a2a44", borderRadius: 5, padding: "4px 12px", color: "#a0a0c0", cursor: "pointer", fontSize: 12, fontWeight: 500, transition: "all 0.15s" }}
-                  onMouseEnter={e => { e.target.style.background = "#242440"; e.target.style.borderColor = "#4a4a6a"; }}
-                  onMouseLeave={e => { e.target.style.background = "#1a1a30"; e.target.style.borderColor = "#2a2a44"; }}
+                  style={{ background: "#1e1e1e", border: "1px solid #2a2a2a", borderRadius: 5, padding: "4px 12px", color: "#a0a0a0", cursor: "pointer", fontSize: 12, fontWeight: 500, transition: "all 0.15s" }}
+                  onMouseEnter={e => { e.target.style.background = "#282828"; e.target.style.borderColor = "#4a4a4a"; }}
+                  onMouseLeave={e => { e.target.style.background = "#1e1e1e"; e.target.style.borderColor = "#2a2a2a"; }}
                 >{p}</button>
               ))}
             </div>
 
             {/* Global color buttons */}
             <div style={{ borderRadius: 8, padding: "10px 0", marginBottom: 16 }}>
-              <div style={{ fontSize: 11, color: "#606078", marginBottom: 8 }}>Apply to all components:</div>
+              <div style={{ fontSize: 11, color: "#606060", marginBottom: 8 }}>Apply to all components:</div>
               <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
                 {ATTRS.map(attr => (
                   <div key={attr} style={{ display: "flex", alignItems: "center", gap: 4 }}>
                     <Tooltip text={ATTR_TIPS[attr]}>
-                      <span style={{ fontSize: 11, color: "#707088", fontFamily: "monospace", cursor: "help", borderBottom: "1px dotted #404058" }}>{ATTR_LABELS[attr]}:</span>
+                      <span style={{ fontSize: 11, color: "#707070", fontFamily: "monospace", cursor: "help", borderBottom: "1px dotted #404040" }}>{ATTR_LABELS[attr]}:</span>
                     </Tooltip>
                     <input type="color" value={colors.ribbon_unselected[attr]}
                       onChange={e => applyColorToAll(attr, e.target.value)}
@@ -338,32 +338,32 @@
 
             {/* Live preview */}
             <div style={{ marginBottom: 24 }}>
-              <h2 style={{ fontSize: 14, fontWeight: 500, color: "#808098", margin: "0 0 10px", letterSpacing: "0.05em", textTransform: "uppercase" }}>Live Preview</h2>
+              <h2 style={{ fontSize: 14, fontWeight: 500, color: "#808080", margin: "0 0 10px", letterSpacing: "0.05em", textTransform: "uppercase" }}>Live Preview</h2>
               <TerminalPreview colors={colors} />
             </div>
 
             {/* Component editors */}
-            <h2 style={{ fontSize: 14, fontWeight: 500, color: "#808098", margin: "0 0 12px", letterSpacing: "0.05em", textTransform: "uppercase" }}>Components</h2>
+            <h2 style={{ fontSize: 14, fontWeight: 500, color: "#808080", margin: "0 0 12px", letterSpacing: "0.05em", textTransform: "uppercase" }}>Components</h2>
             <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
               {COMPONENTS.map(comp => {
                 const isOpen = expanded === comp.id;
                 return (
-                  <div key={comp.id} style={{ background: isOpen ? "#14142a" : "#111122", borderRadius: 8, border: "1px solid " + (isOpen ? "#2a2a50" : "#1a1a30"), transition: "all 0.15s" }}>
+                  <div key={comp.id} style={{ background: isOpen ? "#1a1a1a" : "#151515", borderRadius: 8, border: "1px solid " + (isOpen ? "#2e2e2e" : "#1e1e1e"), transition: "all 0.15s" }}>
                     <div
                       onClick={() => setExpanded(isOpen ? null : comp.id)}
                       style={{ padding: "10px 14px", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "space-between" }}
                     >
                       <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                        <span style={{ fontSize: 13, fontWeight: 500, color: "#c0c0d8" }}>{comp.label}</span>
+                        <span style={{ fontSize: 13, fontWeight: 500, color: "#c0c0c0" }}>{comp.label}</span>
                         <Tooltip text={comp.tip}>
-                          <span style={{ fontSize: 11, color: "#505068", cursor: "help", borderBottom: "1px dotted #353550" }}>{"\u24D8"} {comp.desc}</span>
+                          <span style={{ fontSize: 11, color: "#505050", cursor: "help", borderBottom: "1px dotted #353535" }}>{"\u24D8"} {comp.desc}</span>
                         </Tooltip>
                       </div>
                       <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
                         {ATTRS.slice(0, 4).map(attr => (
                           <div key={attr} style={{ width: 14, height: 14, borderRadius: 3, background: colors[comp.id][attr], border: "1px solid #333" }} />
                         ))}
-                        <span style={{ color: "#505068", fontSize: 16, marginLeft: 4, transform: isOpen ? "rotate(180deg)" : "none", transition: "transform 0.15s", display: "inline-block" }}>{"\u25BE"}</span>
+                        <span style={{ color: "#505050", fontSize: 16, marginLeft: 4, transform: isOpen ? "rotate(180deg)" : "none", transition: "transform 0.15s", display: "inline-block" }}>{"\u25BE"}</span>
                       </div>
                     </div>
                     {isOpen && (
@@ -385,19 +385,19 @@
             {/* KDL Output */}
             <div style={{ marginTop: 28 }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
-                <h2 style={{ fontSize: 14, fontWeight: 500, color: "#808098", margin: 0, letterSpacing: "0.05em", textTransform: "uppercase" }}>KDL Output</h2>
+                <h2 style={{ fontSize: 14, fontWeight: 500, color: "#808080", margin: 0, letterSpacing: "0.05em", textTransform: "uppercase" }}>KDL Output</h2>
                 <button onClick={copyKDL}
-                  style={{ background: copied ? "#1a3a1a" : "#1a1a30", border: "1px solid " + (copied ? "#2a5a2a" : "#2a2a44"), borderRadius: 5, padding: "5px 16px", color: copied ? "#6fdc6f" : "#a0a0c0", cursor: "pointer", fontSize: 12, fontWeight: 500, transition: "all 0.2s" }}>
+                  style={{ background: copied ? "#1a3a1a" : "#1e1e1e", border: "1px solid " + (copied ? "#2a5a2a" : "#2a2a2a"), borderRadius: 5, padding: "5px 16px", color: copied ? "#6fdc6f" : "#a0a0a0", cursor: "pointer", fontSize: 12, fontWeight: 500, transition: "all 0.2s" }}>
                   {copied ? "Copied \u2713" : "Copy to clipboard"}
                 </button>
               </div>
-              <pre style={{ background: "#0a0a14", border: "1px solid #1a1a2a", borderRadius: 8, padding: 16, fontSize: 12, lineHeight: 1.5, fontFamily: "'JetBrains Mono', monospace", color: "#a0a0c0", overflow: "auto", maxHeight: 400 }}>
+              <pre style={{ background: "#0a0a0a", border: "1px solid #1a1a1a", borderRadius: 8, padding: 16, fontSize: 12, lineHeight: 1.5, fontFamily: "'JetBrains Mono', monospace", color: "#a0a0a0", overflow: "auto", maxHeight: 400 }}>
                 {kdl}
               </pre>
             </div>
 
-            <p style={{ fontSize: 11, color: "#404058", marginTop: 20, textAlign: "center" }}>
-              Place the output in <code style={{ color: "#606080" }}>~/.config/zellij/config.kdl</code> or a separate file in <code style={{ color: "#606080" }}>~/.config/zellij/themes/</code>
+            <p style={{ fontSize: 11, color: "#404040", marginTop: 20, textAlign: "center" }}>
+              Place the output in <code style={{ color: "#606060" }}>~/.config/zellij/config.kdl</code> or a separate file in <code style={{ color: "#606060" }}>~/.config/zellij/themes/</code>
             </p>
           </div>
         </div>
